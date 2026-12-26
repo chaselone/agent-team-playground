@@ -43,3 +43,16 @@ test("自定义分隔符下的中英混排", () => {
   assert.equal(slugify("中文 标题", { separator: "_" }), "中文_标题");
   assert.equal(slugify("TypeScript 入门 2026", { separator: "_" }), "typescript_入门_2026");
 });
+
+test("NFD 重音字符归一化为 NFC，不丢重音", () => {
+  assert.equal(slugify("Cafe\u0301"), "café");
+  assert.equal(slugify("Cafe\u0301"), slugify("Café"));
+});
+
+test("NFD 输入配合自定义分隔符", () => {
+  assert.equal(slugify("Cafe\u0301 Au Lait", { separator: "_" }), "café_au_lait");
+});
+
+test("NFD 输入去掉首尾分隔符", () => {
+  assert.equal(slugify("  Cafe\u0301, World!  "), "café-world");
+});
