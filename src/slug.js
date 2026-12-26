@@ -1,11 +1,11 @@
 /**
  * 把标题转成 URL 友好的 slug。
- * 这是本仓库的既有功能，用来给 Agent 流程提供真实的被测对象。
+ * 保留所有语言的字母与数字（中文、日文、韩文等），其余字符作为分隔符。
  */
 export function slugify(title) {
   return String(title)
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
     .replace(/^-+|-+$/g, "");
 }
