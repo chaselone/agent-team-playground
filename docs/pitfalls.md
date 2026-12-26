@@ -87,3 +87,25 @@ Applied-by: <代推的 Agent>（原因）
 
 **正确做法**：实验仓库用 public；真要私有又必须保护，得升级计划。
 **没有分支保护，整套协作流程等于没有** —— 所有 Agent 都能直接推 main。
+
+---
+
+## 8. `git push` 用 bearer 会静默失败
+
+**现象**：`git commit` 成功，`git push` 退出码 0，但远端没有分支，也没有报错。
+
+**原因**：`Authorization: Bearer` 是 **REST API** 的认证方式。git 走的是 Git Smart HTTP，
+要的是 Basic 认证（用户名 + token 当密码）。写法不对时，push 可能既不报错也不生效。
+
+**正确做法**：推送时把 token 放进 URL，推完立刻还原：
+
+```bash
+git remote set-url origin "https://$GH_TOKEN@github.com/owner/repo.git"
+git push -u origin HEAD
+git remote set-url origin https://github.com/owner/repo.git   # 别把 token 留在 .git/config
+```
+
+`curl` 调 API 时才用 `-H "Authorization: Bearer $GH_TOKEN"`。两套写法不能混。
+
+判断 push 是否成功，**不要只看退出码**，去 `git branch -r` 或仓库页面确认分支真的存在。
+
