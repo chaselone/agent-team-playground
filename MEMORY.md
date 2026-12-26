@@ -21,25 +21,27 @@
 
 ## 当前状态（2026-12-26 最后一次更新）
 
-- `main` 上 4 条提交，测试 15 个全通过，分支保护已开启（必须 PR + 三项检查 + 管理员不可绕过）
-- 已完成：#1 `excerpt` 截断、#3 `slugify` 支持中文、#5 `slugify` 自定义分隔符
-- 后备：#6 `slugify` 支持 NFD 分解形式（未打 `status:ready`）
-- 进行中：无
+- `main` 上 5 条提交，测试 **18 个**全通过，分支保护已开启（必须 PR + 三项检查 + 管理员不可绕过）
+- 已完成：#1 `excerpt` 截断、#3 `slugify` 支持中文、#5 自定义分隔符、#6 NFD 归一化、#8 记忆入口
+- 进行中：无。后备池：空
 
-## 已知阻塞
+## 已解决的阻塞：WorkBuddy 的写权限
 
-**WorkBuddy 不能自主提交。** 写操作返回 `403 Resource not accessible by integration`，
-说明写请求走的是连接器自己的只读 App 身份，用户自建的细粒度 token 没被用上。
+**症状**：连接器的所有写操作返回 `403 Resource not accessible by integration`。
 
-当前绕过：它在自己环境写好代码、跑完测试，把改动交给豆包代推。
-代推的提交必须带两条 trailer：
+**原因**：写请求走的是连接器自带的只读 App 身份，用户自建的细粒度 token 从未被用上。
 
-```
-Patch-by: WorkBuddy <workbuddy@agents.local>
-Applied-by: doubao <chaselone@users.noreply.github.com>
-```
+**解法（已跑通）**：**别用连接器写，改走命令行。**
 
-**看到这两条，就说明这不是它自己推的**，别当成「已接入」的证据。
+1. `git clone https://github.com/<owner>/<repo>.git`
+2. 推送：`git remote set-url origin https://$GH_TOKEN@github.com/<owner>/<repo>.git` → `git push` → **推完还原 remote 地址**
+3. 开 PR / 改标签 / 发评论：`curl -H "Authorization: Bearer $GH_TOKEN"` 调 REST API
+
+**关键细节**：`bearer` 只适用于 REST API。git push 用 bearer 会**静默失败**（本地提交成功、远端没有），
+必须用 URL 带 token 的 Basic 方式。详见 `docs/pitfalls.md` 第 8 条。
+
+**历史记录**：#5 是在解法落地前由豆包代推的，那条提交带 `Applied-by`。
+**判断某条提交是不是 Agent 自己推的，唯一标准是有没有 `Applied-by`。**
 
 ## 阅读索引
 
