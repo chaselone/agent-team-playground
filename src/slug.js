@@ -1,6 +1,6 @@
 /**
  * 把标题转成 URL 友好的 slug。
- * 保留所有语言的字母与数字（中文、日文、韩文等）及 emoji，其余字符作为分隔符。
+ * 保留所有语言的字母与数字（中文、日文、韩文等）及代理对字符，其余字符作为分隔符。
  * options.separator 可自定义分隔符，默认 "-"，空字符串或非字符串回退 "-"。
  * options.maxLength 按 Unicode 码位限制长度，优先在分隔符边界截断。
  */
@@ -21,7 +21,7 @@ export function slugify(title, options = {}) {
     .normalize("NFC")
     .trim()
     .toLowerCase()
-    .replace(/[^\p{Letter}\p{Number}\p{Extended_Pictographic}]+/gu, "-")
+    .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
     .replace(/^-+|-+$/g, "")
     .replaceAll("-", separator);
 

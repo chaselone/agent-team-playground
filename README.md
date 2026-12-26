@@ -17,7 +17,7 @@
 | `package.json` | 只有一条 `test` 脚本，`node --test` |
 
 ```bash
-npm test        # 跑测试，当前 25 个用例
+npm test        # 跑测试，当前 26 个用例
 ```
 
 ## 协作机制

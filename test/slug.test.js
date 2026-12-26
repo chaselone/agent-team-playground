@@ -77,9 +77,15 @@ test("maxLength 与自定义 separator 配合", () => {
   assert.equal(slugify("a b c", { separator: "__", maxLength: 6 }), "a__b");
 });
 
-test("emoji 按码位截断，不产生孤立代理项", () => {
-  assert.equal(slugify("😀😀😀a", { maxLength: 2 }), "😀😀");
-  assert.equal([...slugify("😀😀😀a", { maxLength: 2 })].length, 2);
+test("代理对字符按码位截断，不产生孤立代理项", () => {
+  assert.equal(slugify("𠮷𠮷𠮷a", { maxLength: 2 }), "𠮷𠮷");
+  assert.equal([...slugify("𠮷𠮷𠮷a", { maxLength: 2 })].length, 2);
+});
+
+test("emoji 仍视为分隔符，不进入 slug", () => {
+  assert.equal(slugify("😀 hello"), "hello");
+  assert.equal(slugify("hello 👍 world"), "hello-world");
+  assert.equal(slugify("👨‍👩‍👧 家"), "家");
 });
 
 test("连续分隔符与首尾不残留分隔符", () => {
