@@ -8,6 +8,8 @@
 多 Agent 协作实验仓库：**豆包当项目经理兼审核，WorkBuddy 执行，人类终审**。
 三个角色之间不直接对话，全部通过 Issue / 分支 / PR / CI 交接。
 
+**仓库**：`https://github.com/chaselone/agent-team-playground`（public，main 有分支保护）
+
 ## 角色
 
 | 角色 | 谁 | 职责 | 不能做 |
@@ -19,11 +21,34 @@
 
 规则全文见 `AGENTS.md`。
 
+## 新会话第一件事（按角色）
+
+| 你是谁 | 起来先做什么 |
+|---|---|
+| 项目经理 | `gh issue list --label "status:ready"` → 空的就自己拆新任务；再看 `status:blocked` 的卡点 |
+| 执行 | `gh issue list --label "status:ready"` 取一个，没有就停下等派活，别自己造需求 |
+| 审核 | `gh pr list --state open` → 有就按 `AGENTS.md` 第 7 条审，没有就待命 |
+| 人类 | `gh pr list --state open`，看有没有 `status:approved` 等合并 |
+
+起床动作之前先跑一次 `npm test`，确认基线是 18 通过、没有红。
+
 ## 当前状态（2026-12-26 最后一次更新）
 
 - `main` 上 5 条提交，测试 **18 个**全通过，分支保护已开启（必须 PR + 三项检查 + 管理员不可绕过）
 - 已完成：#1 `excerpt` 截断、#3 `slugify` 支持中文、#5 自定义分隔符、#6 NFD 归一化、#8 记忆入口
 - 进行中：无。后备池：空
+
+## 环境与凭证
+
+| 谁 | 在哪跑 | 有没有仓库写权限 | 凭证怎么来 |
+|---|---|---|---|
+| 豆包 | 云端 Linux，装了 `gh` 且已登录 `chaselone` | 有（`repo` + `workflow`） | gh OAuth，无需额外配置 |
+| WorkBuddy | 自己的云沙箱，有 Node 和 git，**需要开外网** | 有，但**只能走命令行**，连接器只读 | 人类临时给的细粒度 token，放 `$GH_TOKEN` |
+| 人类 | 手机 / 桌面 | 全部 | 自己的账号 |
+
+- WorkBuddy 的接入提示词在 `prompts/workbuddy-执行提示词.md`，派活时连提示词一起给它
+- token 只对这一个仓库有效（Contents / Issues / Pull requests 读写），有效期 90 天，由人类保管和更换
+- 沙箱不对外网时 `git clone` 会直接失败 —— 这是最先要排除的原因，不是权限问题
 
 ## 已解决的阻塞：WorkBuddy 的写权限
 
@@ -58,7 +83,7 @@
 每次会话结束，只做三件事：
 
 1. 在 `docs/journal/YYYY-MM-DD.md` 追加一段：做了什么、卡在哪、下次从哪继续
-2. 更新本页的「当前状态」和「已知阻塞」两节，其余不动
+2. 只更新本页的「当前状态」和「已解决的阻塞」两节，其余不动
 3. **不要把完整对话粘进来**。只写结论、证据位置（Issue/PR 编号）、以及下次要用的那几句话
 
 新会话的启动顺序固定为：`MEMORY.md` → 需要的分片 → 对应 Issue。
