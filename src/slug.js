@@ -9,6 +9,7 @@ export function slugify(title, options = {}) {
       ? options.separator
       : "-";
   return String(title)
+    .normalize("NFC")
     .trim()
     .toLowerCase()
     .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
