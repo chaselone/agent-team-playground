@@ -10,14 +10,14 @@
 
 | 文件 | 作用 |
 |---|---|
-| `src/slug.js` | `slugify(title, options?)`：把标题转成 URL 友好的 slug，保留中日韩等非 ASCII 字母；`options.separator` 自定义分隔符，默认 `-`，空字符串或非字符串回退 `-` |
+| `src/slug.js` | `slugify(title, options?)`：把标题转成 URL 友好的 slug，保留中日韩等非 ASCII 字母；`options.separator` 自定义分隔符，默认 `-`，空字符串或非字符串回退 `-`；`options.maxLength` 按 Unicode 码位限制长度，优先在分隔符边界截断 |
 | `src/excerpt.js` | `excerpt(text, maxLength)`：按 Unicode 码位截断并追加 `…`，不切断 emoji；`maxLength <= 0` 返回空串 |
 | `test/slug.test.js` | `slugify` 的单元测试（Node 内置 `node:test`，无第三方依赖） |
 | `test/excerpt.test.js` | `excerpt` 的单元测试：原样返回、恰好等于上限、截断、长度上限、emoji、非正数 |
 | `package.json` | 只有一条 `test` 脚本，`node --test` |
 
 ```bash
-npm test        # 跑测试，当前 15 个用例
+npm test        # 跑测试，当前 26 个用例
 ```
 
 ## 协作机制
