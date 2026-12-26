@@ -1,0 +1,86 @@
+name: 任务
+description: 新建一个可被 Agent 认领的任务
+title: "[任务] "
+labels: ["status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        写不出「验收标准」的任务不要提交。审核只对照这里写下的清单。
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+      description: 一句话说清要交付什么。不要写实现方案。
+      placeholder: 例如：新增登录接口，支持账号密码登录并返回 token。
+    validations:
+      required: true
+
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      description: 为什么要做。相关链接、截图、报错贴在下面。
+    validations:
+      required: false
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 每条都要能被勾选为完成或未完成。审核只认这份清单。
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 相关文档（README / 接口说明）已同步更新
+        - [ ] 新增或修改的逻辑有对应测试
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围
+      description: 允许改哪些目录，明确禁止改哪些。
+      value: |
+        允许修改：
+        - 
+        禁止修改：
+        - .github/**
+        - AGENTS.md
+        - 依赖锁文件（除非本任务明确要求）
+    validations:
+      required: true
+
+  - type: textarea
+    id: verify
+    attributes:
+      label: 验证方式
+      description: 跑什么命令算通过。PR 里要贴真实输出。
+      value: |
+        ```bash
+        npm ci && npm test
+        ```
+    validations:
+      required: true
+
+  - type: input
+    id: depends
+    attributes:
+      label: 依赖任务
+      description: 前置 Issue 编号，没有就写「无」。前置未完成不得开工。
+      placeholder: "无 / #12"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 优先级
+      options:
+        - priority:high
+        - priority:medium
+        - priority:low
+    validations:
+      required: true

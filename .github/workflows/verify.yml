@@ -1,0 +1,109 @@
+name: verify
+
+# 所有 Agent 的 PR 都必须过这一关。
+# 这一关只做「客观事实」校验：能跑的测试、不能改的文件。
+# 主观判断（是否符合需求）由审核 Agent 做。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # ① 保护文件与 PR 规范
+  guard:
+    name: 规则检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 检查是否改了保护文件
+        run: |
+          BASE="origin/${{ github.event.pull_request.base.ref }}"
+          git fetch origin "${{ github.event.pull_request.base.ref }}" --depth=50
+          CHANGED=$(git diff --name-only "$BASE"...HEAD)
+          echo "改动文件："
+          echo "$CHANGED"
+          echo "---"
+          FORBIDDEN=$(echo "$CHANGED" | grep -E '^(\.github/|AGENTS\.md|DECISIONS\.md|.*\.env|.*secrets/|package-lock\.json|pnpm-lock\.yaml|poetry\.lock)' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "❌ 修改了保护文件："
+            echo "$FORBIDDEN"
+            echo "如确需修改，请在 Issue 中显式授权并由人类确认后，由维护者本地提交。"
+            exit 1
+          fi
+          echo "✅ 未触碰保护文件"
+
+      - name: 检查 PR 是否关联 Issue
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if echo "$BODY" | grep -Eqi '(closes|fixes|resolves)[[:space:]]+#[0-9]+'; then
+            echo "✅ PR 已关联 Issue"
+          else
+            echo "❌ PR 正文缺少 Closes #<issue编号>"
+            exit 1
+          fi
+
+      - name: 改动规模提醒
+        run: |
+          BASE="origin/${{ github.event.pull_request.base.ref }}"
+          ADD=$(git diff --numstat "$BASE"...HEAD | awk '{a+=$1} END {print a+0}')
+          DEL=$(git diff --numstat "$BASE"...HEAD | awk '{d+=$2} END {print d+0}')
+          TOTAL=$((ADD+DEL))
+          echo "改动：+$ADD -$DEL  共 $TOTAL 行"
+          if [ "$TOTAL" -gt 400 ]; then
+            echo "::warning::改动超过 400 行，建议拆分 PR"
+          fi
+
+  # ② 跑项目自己的测试（自动识别技术栈，没有就跳过）
+  test:
+    name: 测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm test --if-present
+
+      - name: Python
+        if: hashFiles('pyproject.toml', 'requirements.txt', 'setup.py') != ''
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install -e .; fi
+          pip install pytest
+          pytest -q
+
+      - name: 无测试框架
+        if: hashFiles('package.json', 'pyproject.toml', 'requirements.txt', 'setup.py') == ''
+        run: echo "::warning::未识别到测试框架，本次只做了规则检查。请在 Issue 中说明验收方式。"
+
+  # ③ 汇总结论，供审核 Agent 读取
+  verdict:
+    name: 结论
+    needs: [guard, test]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: 输出机器可读结论
+        run: |
+          echo "guard=${{ needs.guard.result }}"
+          echo "test=${{ needs.test.result }}"
+          if [ "${{ needs.guard.result }}" != "success" ] || [ "${{ needs.test.result }}" != "success" ]; then
+            echo "❌ CI 未通过，此 PR 不可进入人类终审"
+            exit 1
+          fi
+          echo "✅ CI 通过，可进入审核环节"

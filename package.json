@@ -1,0 +1,13 @@
+{
+  "name": "agent-team-playground",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "多 Agent 协作流程演示仓库：豆包当项目经理与审核，WorkBuddy 执行，人类终审",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
