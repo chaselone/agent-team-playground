@@ -65,8 +65,7 @@
 **关键细节**：`bearer` 只适用于 REST API。git push 用 bearer 会**静默失败**（本地提交成功、远端没有），
 必须用 URL 带 token 的 Basic 方式。详见 `docs/pitfalls.md` 第 8 条。
 
-**历史记录**：#5 是在解法落地前由豆包代推的，那条提交带 `Applied-by`。
-**判断某条提交是不是 Agent 自己推的，唯一标准是有没有 `Applied-by`。**
+**历史记录**：#5 是解法落地前由豆包代推的，带 `Applied-by`；判断提交是否 Agent 自己推的，唯一标准就是看有没有它。
 
 ## Agent 间直达通道（2026-12-26 已验证）
 
